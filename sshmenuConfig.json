@@ -1,0 +1,22 @@
+{
+    "_metadata": {
+        "project": "SSH Menu",
+        "version": "1.1",
+        "lastUpdated": "2026-07-04",
+        "description": "SSH server profiles for sshmenu.py. reboot_command is optional — if omitted, sudo reboot is appended to command automatically. This is a sanitized sample — replace the placeholder hosts, users, and key paths with your own.",
+        "notes": "Each server needs a unique 'priority' (menu order) and 'name'. 'command' is the full ssh command to run. Use -i to point at a private key if required."
+    },
+    "servers": [
+        {
+            "priority": 10,
+            "name": "Example Server 1",
+            "command": "ssh -i '~/path/to/your-key.pem' youruser@YOUR_SERVER_IP",
+            "reboot_command": "ssh -i '~/path/to/your-key.pem' youruser@YOUR_SERVER_IP \"sudo reboot\""
+        },
+        {
+            "priority": 20,
+            "name": "Example Server 2",
+            "command": "ssh youruser@YOUR_SERVER_HOST"
+        }
+    ]
+}
