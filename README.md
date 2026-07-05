@@ -1,136 +1,151 @@
-# Menu SSH
+# SSH Menu
 
-Interactive SSH server menu and connection manager.
+**A quick-connect menu for your SSH servers — pick one and you're in.**
 
-## Project Information
+`sshmenu.py` turns a JSON list of servers into a fast, arrow-key menu. Highlight a server and press Enter to connect, or jump straight to one by number from the command line. It can also reboot a server over SSH. CB9Lib is bundled for the styled UI.
 
-- **Version:** Latest
-- **Category:** SSH Management Tool
-- **OS:** Mac/Linux
-- **Maintainer:** Cloud Box 9 Inc.
+---
 
-## Description
+## Table of Contents
 
-Menu SSH provides an interactive menu interface for managing and connecting to SSH servers. Store server configurations, quickly connect with saved credentials, and manage multiple server profiles.
+1. [Overview](#overview)
+2. [Features](#features)
+3. [Requirements](#requirements)
+4. [Installation](#installation)
+5. [Alias Setup — Run From Anywhere](#alias-setup--run-from-anywhere)
+6. [Configuration](#configuration)
+7. [Usage & Examples](#usage--examples)
+8. [Troubleshooting](#troubleshooting)
+9. [License / Copyright](#license--copyright)
+
+---
+
+## Overview
+
+Stop retyping `ssh -i ~/keys/whatever.pem user@host`. Define each server once, ordered by priority, and connect from a tidy menu — or with a single argument like `sshmenu 1`.
+
+---
 
 ## Features
 
-- **Server Profile Management** - Save and organize SSH connection details
-- **Quick Connect** - Single-keypress server selection
-- **Credential Storage** - Securely store connection information
-- **SSH Key Support** - Use SSH keys or passwords
-- **Custom Commands** - Execute commands on connection
-- **Connection History** - Track SSH sessions
-- **Port Forwarding** - Configure tunnels and forwarding
+- **JSON server list** — priority-sorted, named entries.
+- **Arrow-key navigation** — ↑/↓ to highlight, Enter to connect.
+- **Direct connect** — `sshmenu <n>` connects to server #n immediately.
+- **Reboot over SSH** — `[Shift+1-9]` sends `sudo reboot` (auto-derived from the connect command if `reboot_command` is omitted).
+- **Edit config from the menu**, plus CB9-styled display.
 
-## Scripts
-
-### menussh.sh
-Main SSH menu and connection manager.
-
-**Usage:**
-```bash
-./menussh.sh
-```
-
-**Interactive Menu:**
-- Displays numbered list of server profiles
-- Select server to connect
-- Edit profiles
-- Add new servers
-- Remove servers
-- Quit
+---
 
 ## Requirements
 
-- SSH client (ssh command)
-- Bash shell
-- Configuration file (menussh.conf or servers.json)
+| Requirement | Notes |
+|-------------|-------|
+| **macOS / Linux** | Unix terminal + an `ssh` client. |
+| **Python 3.10+** | CB9Lib is **bundled** — no separate install. |
+| **OpenSSH client** | `ssh` on your `PATH`; keys configured for your servers. |
 
-## Server Profile Configuration
+---
 
-Each profile stores:
-- Server hostname/IP
-- Port number (default: 22)
-- Username
-- Authentication method (password/key)
-- SSH key path
-- Custom connection options
-- Description/notes
+## Installation
 
-## Connection Methods
-
-### Password Authentication
-```
-User: john
-Host: example.com
-Port: 22
-Auth: Password
-```
-
-### SSH Key Authentication
-```
-User: admin
-Host: server.example.com
-Port: 2222
-Auth: Key
-Key Path: ~/.ssh/id_rsa
-```
-
-## Port Forwarding
-
-Configure local and remote port forwarding:
-```
-Local: 8080:localhost:80
-Remote: 3306:database.internal:3306
-```
-
-## Usage Examples
-
-### Quick Connect
 ```bash
-./menussh.sh
-# Select server number
-# Automatically connects with saved credentials
+git clone <REPOSITORY_URL> SSHMenu
+cd SSHMenu
+python3 sshmenu.py
 ```
 
-### Add New Server
+---
+
+## Alias Setup — Run From Anywhere
+
+Launch from any directory by typing `sshmenu`.
+
+### macOS / Linux (zsh or bash)
+
+Add to `~/.zshrc` or `~/.bashrc`:
+
 ```bash
-./menussh.sh --add
-# Follow prompts to add server details
+alias sshmenu='python3 ~/path/to/SSHMenu/sshmenu.py'
 ```
 
-### Edit Server
+Reload and run:
+
 ```bash
-./menussh.sh --edit [profile_name]
-# Update server configuration
+source ~/.zshrc
+sshmenu
 ```
 
-## Configuration File
+**Alternative — symlink onto your `PATH`:**
 
-Servers stored in JSON format:
+```bash
+chmod +x ~/path/to/SSHMenu/sshmenu.py
+ln -s ~/path/to/SSHMenu/sshmenu.py /usr/local/bin/sshmenu
+```
+
+> **Windows:** not supported natively — use **WSL** (which provides `ssh` and a Unix terminal).
+
+---
+
+## Configuration
+
+Edit **`sshmenuConfig.json`** (ships as a sanitized sample — replace the placeholder hosts, users, and key paths):
+
 ```json
 {
   "servers": [
     {
-      "name": "Production Server",
-      "host": "prod.example.com",
-      "port": 22,
-      "user": "admin",
-      "auth_method": "key",
-      "key_path": "~/.ssh/prod_key"
+      "priority": 10,
+      "name": "Example Server 1",
+      "command": "ssh -i '~/path/to/your-key.pem' youruser@YOUR_SERVER_IP",
+      "reboot_command": "ssh -i '~/path/to/your-key.pem' youruser@YOUR_SERVER_IP \"sudo reboot\""
+    },
+    {
+      "priority": 20,
+      "name": "Example Server 2",
+      "command": "ssh youruser@YOUR_SERVER_HOST"
     }
   ]
 }
 ```
 
-## Security Notes
+| Key | Description |
+|-----|-------------|
+| `priority` | Menu order (unique per server). |
+| `name` | Label shown in the menu. |
+| `command` | Full `ssh` command to run (use `-i` to point at a private key). |
+| `reboot_command` | Optional; if omitted, `sudo reboot` is appended to `command`. |
 
-- SSH keys recommended over passwords
-- Use ssh-agent for key management
-- Restrict config file permissions (chmod 600)
-- Never commit credentials to version control
+> **Never commit real hosts/keys.** Keep your populated config out of version control.
 
-## Copyright
+---
 
-Copyright © 2025 Cloud Box 9 Inc. All rights reserved.
+## Usage & Examples
+
+```bash
+python3 sshmenu.py       # interactive menu
+python3 sshmenu.py 1     # connect directly to server #1
+```
+
+In the menu: `[↑↓]` navigate · `[Enter]` connect · number keys jump directly · `[Shift+1-9]` reboot · `[E]` edit config · `[Q/Esc]` quit.
+
+---
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| "Permission denied (publickey)" | Check the `-i` key path and that the key is authorized on the server. |
+| Server missing from menu | Add it to `servers` with a unique `priority`. |
+| Reboot does nothing | Ensure your user has passwordless `sudo reboot`, or set an explicit `reboot_command`. |
+
+---
+
+## License / Copyright
+
+---
+**Version:** 2.2
+**Author:** Cloud Box 9 Inc.
+**Maintainer / Owner:** Cloud Box 9 Inc.
+**Last Updated:** Jul 5, 2026
+
+Copyright © 2026 Cloud Box 9 Inc. All rights reserved.
